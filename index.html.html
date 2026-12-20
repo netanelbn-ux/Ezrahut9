@@ -1,0 +1,1230 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>הכנה למבחן: ספר יונה (פרקים א'–ד')</title>
+    <!-- טעינת גופן עברי מודרני ונקי -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800&family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- טעינת Tailwind CSS לעיצוב רספונסיבי ואסתטי -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Heebo', 'Rubik', 'sans-serif'],
+                    },
+                    colors: {
+                        blush: {
+                            50: '#FFF8FA',
+                            100: '#FFF0F4',
+                            200: '#FFE0E9',
+                            300: '#FFC2D4',
+                            400: '#FF94B4',
+                            500: '#E86A92',
+                            600: '#D64978',
+                            700: '#B5335E',
+                            800: '#8F2447',
+                            900: '#2D1B22',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #FFF5F7;
+            color: #2D1B22;
+            font-family: 'Heebo', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* אנימציות לכרטיסיות מתהפכות */
+        .flip-card {
+            perspective: 1000px;
+            cursor: pointer;
+        }
+        .flip-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1);
+            transform-style: preserve-3d;
+        }
+        .flip-card.flipped .flip-card-inner {
+            transform: rotateY(180deg);
+        }
+        .flip-card-front, .flip-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            border-radius: 1.25rem;
+        }
+        .flip-card-back {
+            transform: rotateY(180deg);
+        }
+
+        /* אפקט מעבר חלק בין לשוניות */
+        .tab-panel {
+            animation: fadeIn 0.35s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* סרגל גלילה עדין ללשוניות במובייל */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* אנימציית קונפטי פשוטה */
+        .confetti-piece {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            border-radius: 3px;
+            z-index: 50;
+            pointer-events: none;
+            animation: confettiFall 3s ease-out forwards;
+        }
+        @keyframes confettiFall {
+            0% { transform: translateY(-20vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(105vh) rotate(720deg); opacity: 0; }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-blush-300 selection:text-blush-900">
+
+    <!-- סרגל עליון קבוע עם מד התקדמות -->
+    <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-blush-200 shadow-sm">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div class="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-start">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-10 h-10 rounded-2xl bg-blush-100 border border-blush-300 flex items-center justify-center text-xl shadow-xs">🐋</span>
+                    <div>
+                        <h1 class="text-lg sm:text-xl font-bold text-blush-900 leading-tight">ספר יונה • פרקים א'–ד'</h1>
+                        <p class="text-xs text-blush-600 font-medium">הכנה אינטראקטיבית למבחן לכיתה ט'</p>
+                    </div>
+                </div>
+                <!-- ניקוד מהיר במובייל -->
+                <div class="sm:hidden bg-blush-100 border border-blush-300 px-3 py-1 rounded-full text-xs font-bold text-blush-700">
+                    התקדמות: <span id="progress-percent-mobile">0%</span>
+                </div>
+            </div>
+
+            <!-- מד התקדמות -->
+            <div class="w-full sm:w-64 flex flex-col gap-1">
+                <div class="hidden sm:flex justify-between text-xs font-semibold text-blush-700">
+                    <span>מד מוכנות למבחן ✨</span>
+                    <span id="progress-percent">0%</span>
+                </div>
+                <div class="w-full h-2.5 bg-blush-100 rounded-full overflow-hidden border border-blush-200">
+                    <div id="progress-bar" class="h-full bg-gradient-to-l from-blush-600 to-blush-400 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- תפריט ניווט בין 5 שלבי התרגול -->
+        <nav class="max-w-5xl mx-auto px-3 pb-2.5 pt-1 overflow-x-auto no-scrollbar">
+            <div class="flex gap-2 min-w-max">
+                <button onclick="switchTab('summary')" id="tab-btn-summary" class="nav-btn px-4 py-2 rounded-xl text-sm font-semibold transition-all bg-blush-600 text-white shadow-sm flex items-center gap-1.5">
+                    <span>📖</span> 1. סיכום ורעיונות
+                </button>
+                <button onclick="switchTab('plot')" id="tab-btn-plot" class="nav-btn px-4 py-2 rounded-xl text-sm font-semibold transition-all bg-blush-100 text-blush-800 hover:bg-blush-200 flex items-center gap-1.5">
+                    <span>🧭</span> 2. רצף העלילה
+                </button>
+                <button onclick="switchTab('words')" id="tab-btn-words" class="nav-btn px-4 py-2 rounded-xl text-sm font-semibold transition-all bg-blush-100 text-blush-800 hover:bg-blush-200 flex items-center gap-1.5">
+                    <span>🔤</span> 3. מילים קשות
+                </button>
+                <button onclick="switchTab('verses')" id="tab-btn-verses" class="nav-btn px-4 py-2 rounded-xl text-sm font-semibold transition-all bg-blush-100 text-blush-800 hover:bg-blush-200 flex items-center gap-1.5">
+                    <span>📜</span> 4. פסוקים ומשמעותם
+                </button>
+                <button onclick="switchTab('exam')" id="tab-btn-exam" class="nav-btn px-4 py-2 rounded-xl text-sm font-semibold transition-all bg-blush-100 text-blush-800 hover:bg-blush-200 flex items-center gap-1.5">
+                    <span>🏆</span> 5. מוכנה למבחן!
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- תוכן מרכזי -->
+    <main class="flex-grow max-w-5xl w-full mx-auto px-4 py-6 sm:py-8">
+
+        <!-- הודעת מערכת צפה (במקום alert) -->
+        <div id="toast-box" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden transition-all duration-300">
+            <div id="toast-content" class="bg-blush-900 text-white px-5 py-3 rounded-2xl shadow-lg text-sm font-medium flex items-center gap-2 border border-blush-400">
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- לשונית 1: סיכום ורעיונות מרכזיים          -->
+        <!-- ========================================== -->
+        <section id="panel-summary" class="tab-panel space-y-6">
+            <!-- כרטיס פתיחה מעודד -->
+            <div class="bg-white rounded-3xl p-6 sm:p-7 border border-blush-200 shadow-sm relative overflow-hidden">
+                <div class="absolute -left-8 -top-8 w-32 h-32 bg-blush-100 rounded-full opacity-60 pointer-events-none"></div>
+                <div class="relative z-10">
+                    <span class="inline-block px-3 py-1 rounded-full bg-blush-100 text-blush-700 text-xs font-bold mb-2">היי! בואי נתכונן יחד למבחן 🌸</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-blush-900 mb-3">על מה מספר ספר יונה?</h2>
+                    <p class="text-base sm:text-lg leading-relaxed text-blush-900/90 mb-5">
+                        ספר יונה מספר על נביא שמנסה <strong class="text-blush-700">לברוח משליחות</strong>, נקלע לסערה, ניצל באמצעות <strong class="text-blush-700">דג גדול</strong>, מקבל <strong class="text-blush-700">הזדמנות שנייה</strong>, מצליח להביא את <strong class="text-blush-700">נינווה לשינוי</strong> – ואז מתקשה לקבל את העובדה שה' מרחם עליה.
+                    </p>
+                    
+                    <div class="bg-blush-50 rounded-2xl p-4 border border-blush-200">
+                        <p class="text-sm font-bold text-blush-700 mb-2.5">הנושאים המרכזיים שהספר עוסק בהם:</p>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="px-3.5 py-1.5 rounded-xl bg-white border border-blush-200 text-sm font-semibold text-blush-800 shadow-2xs">✨ אחריות</span>
+                            <span class="px-3.5 py-1.5 rounded-xl bg-white border border-blush-200 text-sm font-semibold text-blush-800 shadow-2xs">🔄 תשובה</span>
+                            <span class="px-3.5 py-1.5 rounded-xl bg-white border border-blush-200 text-sm font-semibold text-blush-800 shadow-2xs">🌱 הזדמנות שנייה</span>
+                            <span class="px-3.5 py-1.5 rounded-xl bg-white border border-blush-200 text-sm font-semibold text-blush-800 shadow-2xs">⚖️ המתח בין צדק לרחמים</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3 הרעיונות המרכזיים ככרטיסיות אינטראקטיביות -->
+            <div>
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="text-xl font-bold text-blush-900">💡 3 הרעיונות המרכזיים (לחצי על כל כרטיסייה כדי לבדוק את עצמך!)</h3>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <!-- רעיון 1 -->
+                    <div onclick="flipSummaryCard(this, 0)" class="flip-card h-56">
+                        <div class="flip-card-inner">
+                            <div class="flip-card-front bg-white border-2 border-blush-200 p-6 flex flex-col justify-between shadow-xs hover:border-blush-400 transition-colors">
+                                <div class="flex justify-between items-center">
+                                    <span class="w-9 h-9 rounded-xl bg-blush-100 text-blush-700 font-bold flex items-center justify-center">1</span>
+                                    <span class="text-xs text-blush-500 font-medium">לחצי לחשיפה 👆</span>
+                                </div>
+                                <h4 class="text-lg font-bold text-blush-900">רעיון מרכזי ראשון:<br><span class="text-blush-600">בריחה מאחריות</span></h4>
+                                <p class="text-xs text-blush-600">מה קורה כשמנסים לברוח ממשימה?</p>
+                            </div>
+                            <div class="flip-card-back bg-gradient-to-br from-blush-500 to-blush-600 text-white p-6 flex flex-col justify-center items-center text-center shadow-md">
+                                <span class="text-2xl mb-2">⛵</span>
+                                <p class="text-base sm:text-lg font-bold leading-snug">
+                                    "בריחה מאחריות אינה תמיד פותרת את הבעיה ולעיתים פוגעת גם באחרים."
+                                </p>
+                                <span class="text-xs text-blush-100 mt-3">(כמו שקרה למלחים בספינה!)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- רעיון 2 -->
+                    <div onclick="flipSummaryCard(this, 1)" class="flip-card h-56">
+                        <div class="flip-card-inner">
+                            <div class="flip-card-front bg-white border-2 border-blush-200 p-6 flex flex-col justify-between shadow-xs hover:border-blush-400 transition-colors">
+                                <div class="flex justify-between items-center">
+                                    <span class="w-9 h-9 rounded-xl bg-blush-100 text-blush-700 font-bold flex items-center justify-center">2</span>
+                                    <span class="text-xs text-blush-500 font-medium">לחצי לחשיפה 👆</span>
+                                </div>
+                                <h4 class="text-lg font-bold text-blush-900">רעיון מרכזי שני:<br><span class="text-blush-600">התמודדות עם משבר</span></h4>
+                                <p class="text-xs text-blush-600">מה משבר יכול לחולל אצל האדם?</p>
+                            </div>
+                            <div class="flip-card-back bg-gradient-to-br from-blush-500 to-blush-600 text-white p-6 flex flex-col justify-center items-center text-center shadow-md">
+                                <span class="text-2xl mb-2">🙏</span>
+                                <p class="text-base sm:text-lg font-bold leading-snug">
+                                    "משבר יכול לגרום לאדם לעצור, לחשוב ולהתפלל."
+                                </p>
+                                <span class="text-xs text-blush-100 mt-3">(כמו יונה בתוך בטן הדג!)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- רעיון 3 -->
+                    <div onclick="flipSummaryCard(this, 2)" class="flip-card h-56">
+                        <div class="flip-card-inner">
+                            <div class="flip-card-front bg-white border-2 border-blush-200 p-6 flex flex-col justify-between shadow-xs hover:border-blush-400 transition-colors">
+                                <div class="flex justify-between items-center">
+                                    <span class="w-9 h-9 rounded-xl bg-blush-100 text-blush-700 font-bold flex items-center justify-center">3</span>
+                                    <span class="text-xs text-blush-500 font-medium">לחצי לחשיפה 👆</span>
+                                </div>
+                                <h4 class="text-lg font-bold text-blush-900">רעיון מרכזי שלישי:<br><span class="text-blush-600">תשובה אמיתית</span></h4>
+                                <p class="text-xs text-blush-600">איך נמדדת חזרה בתשובה אמיתית?</p>
+                            </div>
+                            <div class="flip-card-back bg-gradient-to-br from-blush-500 to-blush-600 text-white p-6 flex flex-col justify-center items-center text-center shadow-md">
+                                <span class="text-2xl mb-2">💖</span>
+                                <p class="text-base sm:text-lg font-bold leading-snug">
+                                    "תשובה אמיתית נמדדת בשינוי המעשים ולא רק במילים."
+                                </p>
+                                <span class="text-xs text-blush-100 mt-3">(כמו אנשי נינווה ששבו מדרכם הרעה!)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex justify-end pt-2">
+                <button onclick="switchTab('plot')" class="px-6 py-3 rounded-2xl bg-blush-600 hover:bg-blush-700 text-white font-bold shadow-sm transition-all flex items-center gap-2">
+                    <span>מעולה! בואי נעבור לרצף העלילה</span>
+                    <span>←</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- לשונית 2: משחק רצף העלילה לפי פרקים      -->
+        <!-- ========================================== -->
+        <section id="panel-plot" class="tab-panel hidden space-y-6">
+            <div class="bg-white rounded-3xl p-6 border border-blush-200 shadow-sm">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                    <div>
+                        <span class="inline-block px-3 py-1 rounded-full bg-blush-100 text-blush-700 text-xs font-bold mb-1">תרגול 1 • טבלת העלילה</span>
+                        <h2 class="text-2xl font-extrabold text-blush-900">סדרי את האירועים לפי סדר התרחשותם!</h2>
+                        <p class="text-sm text-blush-700 mt-1">בחרי פרק, ולחצי על האירועים מלמטה לפי הסדר הנכון (מהראשון לאחרון).</p>
+                    </div>
+                    <!-- בחירת פרק -->
+                    <div class="flex gap-1.5 bg-blush-50 p-1.5 rounded-2xl border border-blush-200 self-start">
+                        <button onclick="selectPlotChapter(0)" id="chap-btn-0" class="chap-select-btn px-3.5 py-2 rounded-xl text-sm font-bold bg-blush-600 text-white shadow-2xs transition-all">פרק א'</button>
+                        <button onclick="selectPlotChapter(1)" id="chap-btn-1" class="chap-select-btn px-3.5 py-2 rounded-xl text-sm font-bold text-blush-800 hover:bg-blush-100 transition-all">פרק ב'</button>
+                        <button onclick="selectPlotChapter(2)" id="chap-btn-2" class="chap-select-btn px-3.5 py-2 rounded-xl text-sm font-bold text-blush-800 hover:bg-blush-100 transition-all">פרק ג'</button>
+                        <button onclick="selectPlotChapter(3)" id="chap-btn-3" class="chap-select-btn px-3.5 py-2 rounded-xl text-sm font-bold text-blush-800 hover:bg-blush-100 transition-all">פרק ד'</button>
+                    </div>
+                </div>
+
+                <!-- אזור הרכבת הרצף -->
+                <div class="bg-blush-50/70 rounded-2xl p-4 sm:p-5 border border-blush-200 mb-5">
+                    <div class="flex justify-between items-center mb-3">
+                        <span class="text-sm font-bold text-blush-800" id="plot-chapter-title">הסדר שלך עבור פרק א':</span>
+                        <button onclick="resetCurrentPlot()" class="text-xs font-semibold text-blush-600 hover:text-blush-800 underline">איפוס פרק נוכחי ↺</button>
+                    </div>
+                    
+                    <!-- חריצים לאירועים שנבחרו -->
+                    <div id="plot-selected-slots" class="flex flex-wrap items-center gap-2 min-h-[64px] p-3 bg-white rounded-xl border-2 border-dashed border-blush-300">
+                        <span class="text-sm text-blush-400 italic">לחצי על האירועים למטה כדי לשבץ אותם כאן לפי הסדר...</span>
+                    </div>
+
+                    <!-- הודעת משוב לפרק -->
+                    <div id="plot-feedback" class="hidden mt-3 p-3 rounded-xl text-sm font-bold"></div>
+                </div>
+
+                <!-- בנק אירועים מעורבבים לבחירה -->
+                <div>
+                    <p class="text-xs font-bold text-blush-600 mb-2.5">בנק אירועים לבחירה (לחצי לפי הסדר):</p>
+                    <div id="plot-options-bank" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <!-- ימולא דינמית ע"י JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- סיכום ויזואלי של כל 4 הפרקים (נפתח לאחר פתרון או לצפייה) -->
+            <div class="bg-white rounded-3xl p-6 border border-blush-200 shadow-sm">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="text-lg font-bold text-blush-900">📋 טבלת חזרה מהירה (מתוך דף הסיכום)</h3>
+                    <button onclick="togglePlotCheatSheet()" id="toggle-cheat-btn" class="text-xs px-3 py-1.5 rounded-xl bg-blush-100 text-blush-700 font-bold hover:bg-blush-200 transition-colors">
+                        הצג טבלה מלאה 👁️
+                    </button>
+                </div>
+                <div id="plot-cheat-sheet" class="hidden overflow-x-auto">
+                    <table class="w-full text-right border-collapse rounded-xl overflow-hidden text-sm">
+                        <thead>
+                            <tr class="bg-blush-100 text-blush-900">
+                                <th class="p-3 border border-blush-200 w-20">פרק</th>
+                                <th class="p-3 border border-blush-200">האירועים החשובים</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-blush-200">
+                            <tr class="bg-white">
+                                <td class="p-3 border border-blush-200 font-bold text-blush-700">פרק א'</td>
+                                <td class="p-3 border border-blush-200">ה' שולח את יונה לנינווה ← יונה בורח לתרשיש ← סערה ← הגורל נופל על יונה ← המלחים משליכים אותו לים.</td>
+                            </tr>
+                            <tr class="bg-blush-50/40">
+                                <td class="p-3 border border-blush-200 font-bold text-blush-700">פרק ב'</td>
+                                <td class="p-3 border border-blush-200">דג גדול בולע את יונה ← יונה מתפלל ← ה' מצווה על הדג ← יונה נפלט ליבשה.</td>
+                            </tr>
+                            <tr class="bg-white">
+                                <td class="p-3 border border-blush-200 font-bold text-blush-700">פרק ג'</td>
+                                <td class="p-3 border border-blush-200">השליחות ניתנת שנית ← יונה הולך לנינווה ← אנשי העיר חוזרים בתשובה ← ה' אינו מביא את הרעה.</td>
+                            </tr>
+                            <tr class="bg-blush-50/40">
+                                <td class="p-3 border border-blush-200 font-bold text-blush-700">פרק ד'</td>
+                                <td class="p-3 border border-blush-200">יונה כועס ← הקיקיון נותן צל ונובל ← ה' מלמד את יונה על רחמים ← הספר מסתיים בשאלה.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="flex justify-between pt-2">
+                <button onclick="switchTab('summary')" class="px-5 py-2.5 rounded-2xl bg-white border border-blush-300 text-blush-800 font-semibold hover:bg-blush-50 transition-all">→ חזרה לסיכום</button>
+                <button onclick="switchTab('words')" class="px-6 py-3 rounded-2xl bg-blush-600 hover:bg-blush-700 text-white font-bold shadow-sm transition-all">הלאה למילים קשות ←</button>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- לשונית 3: מילים קשות (משחק התאמה + מילון)   -->
+        <!-- ========================================== -->
+        <section id="panel-words" class="tab-panel hidden space-y-6">
+            <div class="bg-white rounded-3xl p-6 border border-blush-200 shadow-sm">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+                    <div>
+                        <span class="inline-block px-3 py-1 rounded-full bg-blush-100 text-blush-700 text-xs font-bold mb-1">תרגול 2 • אוצר מילים</span>
+                        <h2 class="text-2xl font-extrabold text-blush-900">התאמת מילים קשות לפירושן</h2>
+                        <p class="text-sm text-blush-700 mt-1">לחצי על מילה בטור הימני ואז על הפירוש המתאים לה בטור השמאלי (כל 10 המילים מדף הסיכום).</p>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <span class="px-3.5 py-1.5 rounded-xl bg-blush-100 text-blush-800 text-sm font-bold">
+                            הותאמו: <span id="words-matched-count">0</span> / 10
+                        </span>
+                        <button onclick="initWordsGame()" class="px-3.5 py-1.5 rounded-xl bg-white border border-blush-300 text-blush-700 text-sm font-semibold hover:bg-blush-50">ערבבי מחדש 🔄</button>
+                    </div>
+                </div>
+
+                <!-- לוח ההתאמה -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+                    <!-- עמודת המילים -->
+                    <div class="space-y-2">
+                        <h3 class="text-sm font-bold text-blush-600 px-1">מילה מהטקסט:</h3>
+                        <div id="words-column" class="space-y-2"></div>
+                    </div>
+
+                    <!-- עמודת הפירושים -->
+                    <div class="space-y-2">
+                        <h3 class="text-sm font-bold text-blush-600 px-1">הפירוש:</h3>
+                        <div id="meanings-column" class="space-y-2"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex justify-between pt-2">
+                <button onclick="switchTab('plot')" class="px-5 py-2.5 rounded-2xl bg-white border border-blush-300 text-blush-800 font-semibold hover:bg-blush-50 transition-all">→ לרצף העלילה</button>
+                <button onclick="switchTab('verses')" class="px-6 py-3 rounded-2xl bg-blush-600 hover:bg-blush-700 text-white font-bold shadow-sm transition-all">הלאה לפסוקים חשובים ←</button>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- לשונית 4: פסוקים חשובים והמשמעות שלהם      -->
+        <!-- ========================================== -->
+        <section id="panel-verses" class="tab-panel hidden space-y-6">
+            <div class="bg-white rounded-3xl p-6 sm:p-7 border border-blush-200 shadow-sm">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+                    <div>
+                        <span class="inline-block px-3 py-1 rounded-full bg-blush-100 text-blush-700 text-xs font-bold mb-1">תרגול 3 • 9 הפסוקים החשובים</span>
+                        <h2 class="text-2xl font-extrabold text-blush-900">מה המשמעות של הפסוק?</h2>
+                        <p class="text-sm text-blush-700 mt-1">קראי את הציטוט מספר יונה ובחרי את המשמעות המדויקת שלו מתוך דף הסיכום.</p>
+                    </div>
+                    <div class="bg-blush-100 px-4 py-2 rounded-2xl text-sm font-bold text-blush-800 self-start">
+                        פסוק <span id="verse-index-display">1</span> מתוך 9
+                    </div>
+                </div>
+
+                <!-- כרטיס הפסוק הנוכחי -->
+                <div class="bg-gradient-to-br from-blush-50 to-blush-100/70 rounded-2xl p-6 border border-blush-200 text-center mb-6 relative">
+                    <span id="verse-ref" class="inline-block px-3 py-1 rounded-full bg-white text-blush-700 text-xs font-bold border border-blush-200 mb-3 shadow-2xs">
+                        יונה א', ב'
+                    </span>
+                    <blockquote id="verse-text" class="text-xl sm:text-2xl font-extrabold text-blush-900 leading-relaxed">
+                        "קום לך אל נינוה העיר הגדולה וקרא עליה"
+                    </blockquote>
+                </div>
+
+                <!-- אפשרויות בחירה -->
+                <div id="verse-options" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">
+                    <!-- ימולא ע"י JS -->
+                </div>
+
+                <!-- משוב וניווט בין פסוקים -->
+                <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-3 border-t border-blush-100">
+                    <div id="verse-feedback" class="text-sm font-bold text-blush-700"></div>
+                    <div class="flex gap-2 w-full sm:w-auto justify-end">
+                        <button onclick="prevVerse()" id="prev-verse-btn" class="px-4 py-2 rounded-xl bg-blush-100 text-blush-800 font-semibold text-sm hover:bg-blush-200 disabled:opacity-40">→ הקודם</button>
+                        <button onclick="nextVerse()" id="next-verse-btn" class="px-5 py-2 rounded-xl bg-blush-600 text-white font-bold text-sm hover:bg-blush-700">הפסוק הבא ←</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- כרטיסיית סיכום מתקפלת של כל 9 הפסוקים לחזרה מהירה -->
+            <div class="bg-white rounded-3xl p-6 border border-blush-200 shadow-sm">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-lg font-bold text-blush-900">📑 רשימת כל 9 הפסוקים והמשמעות שלהם</h3>
+                    <button onclick="toggleVersesList()" id="toggle-verses-btn" class="text-xs px-3 py-1.5 rounded-xl bg-blush-100 text-blush-700 font-bold hover:bg-blush-200">
+                        הצג רשימה מלאה 👁️
+                    </button>
+                </div>
+                <div id="all-verses-list" class="hidden mt-4 grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <!-- ימולא ע"י JS -->
+                </div>
+            </div>
+
+            <div class="flex justify-between pt-2">
+                <button onclick="switchTab('words')" class="px-5 py-2.5 rounded-2xl bg-white border border-blush-300 text-blush-800 font-semibold hover:bg-blush-50 transition-all">→ למילים קשות</button>
+                <button onclick="switchTab('exam')" class="px-6 py-3 rounded-2xl bg-blush-600 hover:bg-blush-700 text-white font-bold shadow-sm transition-all">למבחן המסכם! 🏆</button>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- לשונית 5: מבחן מסכם ("מוכנה למבחן!")        -->
+        <!-- ========================================== -->
+        <section id="panel-exam" class="tab-panel hidden space-y-6">
+            <div class="bg-white rounded-3xl p-6 sm:p-8 border border-blush-200 shadow-sm">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6 pb-4 border-b border-blush-100">
+                    <div>
+                        <span class="inline-block px-3 py-1 rounded-full bg-blush-100 text-blush-700 text-xs font-bold mb-1">סימולציית מבחן • 10 שאלות</span>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-blush-900">מוכנה למבחן בספר יונה! 🌟</h2>
+                        <p class="text-sm text-blush-700 mt-1">המבחן משלב שאלות על רצף העלילה, פסוקים חשובים, מילים קשות והרעיונות המרכזיים.</p>
+                    </div>
+                    <button onclick="resetExam()" class="self-start sm:self-center px-4 py-2 rounded-xl bg-blush-100 text-blush-800 text-sm font-bold hover:bg-blush-200 transition-colors">
+                        התחילי מחדש 🔄
+                    </button>
+                </div>
+
+                <!-- שאלות המבחן -->
+                <div id="exam-questions-container" class="space-y-6">
+                    <!-- ימולא ע"י JS -->
+                </div>
+
+                <!-- כפתור הגשה ותוצאות -->
+                <div class="mt-8 pt-6 border-t border-blush-200 flex flex-col items-center">
+                    <button onclick="submitExam()" id="submit-exam-btn" class="w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-gradient-to-l from-blush-600 to-blush-500 hover:from-blush-700 hover:to-blush-600 text-white text-lg font-extrabold shadow-md transition-all">
+                        בדקי את המבחן שלי! ✨
+                    </button>
+
+                    <!-- כרטיס ציון סופי -->
+                    <div id="exam-result-card" class="hidden w-full mt-6 bg-blush-50 rounded-3xl p-6 border-2 border-blush-300 text-center">
+                        <div id="exam-emoji" class="text-5xl mb-2">🎉</div>
+                        <h3 class="text-2xl font-extrabold text-blush-900 mb-1">הציון שלך: <span id="exam-score-text" class="text-blush-600">100</span></h3>
+                        <p id="exam-feedback-msg" class="text-base text-blush-800 font-medium max-w-lg mx-auto mb-4"></p>
+                        <button onclick="resetExam()" class="px-6 py-2.5 rounded-xl bg-blush-600 text-white font-bold text-sm hover:bg-blush-700 shadow-xs">
+                            תרגול נוסף לשיפור הציון 🔁
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- כותרת תחתונה עדינה -->
+    <footer class="py-5 text-center text-xs text-blush-600 border-t border-blush-200/60 bg-white/50">
+        בהצלחה רבה במבחן בספר יונה! את אלופה 💖
+    </footer>
+
+    <script>
+        // =========================================================================
+        // מאגר הנתונים המלא המבוסס במדויק על שני עמודי הסיכום שצורפו
+        // =========================================================================
+
+        // 1. נתוני רצף העלילה (פרקים א'-ד')
+        const plotData = [
+            {
+                chapter: "פרק א'",
+                events: [
+                    "ה' שולח את יונה לנינווה",
+                    "יונה בורח לתרשיש",
+                    "סערה",
+                    "הגורל נופל על יונה",
+                    "המלחים משליכים אותו לים"
+                ]
+            },
+            {
+                chapter: "פרק ב'",
+                events: [
+                    "דג גדול בולע את יונה",
+                    "יונה מתפלל",
+                    "ה' מצווה על הדג",
+                    "יונה נפלט ליבשה"
+                ]
+            },
+            {
+                chapter: "פרק ג'",
+                events: [
+                    "השליחות ניתנת שנית",
+                    "יונה הולך לנינווה",
+                    "אנשי העיר חוזרים בתשובה",
+                    "ה' אינו מביא את הרעה"
+                ]
+            },
+            {
+                chapter: "פרק ד'",
+                events: [
+                    "יונה כועס",
+                    "הקיקיון נותן צל ונובל",
+                    "ה' מלמד את יונה על רחמים",
+                    "הספר מסתיים בשאלה"
+                ]
+            }
+        ];
+
+        // 2. נתוני 10 המילים הקשות
+        const difficultWords = [
+            { id: 1, word: "תרשיש", meaning: "יעד רחוק בכיוון ההפוך מנינווה" },
+            { id: 2, word: "רב החובל", meaning: "אחראי הספינה" },
+            { id: 3, word: "שועתי", meaning: "צעקתי לעזרה" },
+            { id: 4, word: "שאול", meaning: "עולם המתים; דימוי לסכנת מוות" },
+            { id: 5, word: "אפפוני", meaning: "הקיפו אותי" },
+            { id: 6, word: "שק", meaning: "בד גס שנלבש כסימן אבל וחרטה" },
+            { id: 7, word: "חמס", meaning: "עוול, גזל ואלימות" },
+            { id: 8, word: "ניחם", meaning: "שינה את הגזרה בעקבות השינוי" },
+            { id: 9, word: "קיקיון", meaning: "צמח שנתן ליונה צל" },
+            { id: 10, word: "חסת", meaning: "ריחמת" }
+        ];
+
+        // 3. נתוני 9 הפסוקים החשובים והמשמעות שלהם
+        const keyVerses = [
+            {
+                ref: "יונה א', ב'",
+                quote: "“קום לך אל נינוה העיר הגדולה וקרא עליה”",
+                meaning: "פתיחת השליחות.",
+                distractors: ["הסיבה העמוקה לבריחה.", "הניגוד בין \"קום לך\" לבין \"ויקם... לברח\".", "תפילה מתוך משבר."]
+            },
+            {
+                ref: "יונה א', ג'",
+                quote: "“ויקם יונה לברח תרשישה מלפני ה'”",
+                meaning: "הניגוד בין \"קום לך\" לבין \"ויקם... לברח\".",
+                distractors: ["פתיחת השליחות.", "תשובה כמעשה.", "הדגש על המעשים."]
+            },
+            {
+                ref: "יונה א', ט'",
+                quote: "“עברי אנכי ואת ה' אלהי השמים אני ירא”",
+                meaning: "פער בין זהות מוצהרת להתנהגות.",
+                distractors: ["שאלת הרחמים שמסיימת את הספר.", "הכרזה קצרה שמניעה שינוי עצום.", "תפילה מתוך משבר."]
+            },
+            {
+                ref: "יונה ב', ג'",
+                quote: "“קראתי מצרה לי אל ה' ויענני”",
+                meaning: "תפילה מתוך משבר.",
+                distractors: ["הסיבה העמוקה לבריחה.", "פער בין זהות מוצהרת להתנהגות.", "תשובה כמעשה."]
+            },
+            {
+                ref: "יונה ג', ד'",
+                quote: "“עוד ארבעים יום ונינוה נהפכת”",
+                meaning: "הכרזה קצרה שמניעה שינוי עצום.",
+                distractors: ["פתיחת השליחות.", "שאלת הרחמים שמסיימת את הספר.", "הדגש על המעשים."]
+            },
+            {
+                ref: "יונה ג', ח'",
+                quote: "“וישבו איש מדרכו הרעה ומן החמס אשר בכפיהם”",
+                meaning: "תשובה כמעשה.",
+                distractors: ["תפילה מתוך משבר.", "הסיבה העמוקה לבריחה.", "פער בין זהות מוצהרת להתנהגות."]
+            },
+            {
+                ref: "יונה ג', י'",
+                quote: "“וירא האלהים את מעשיהם כי שבו מדרכם הרעה”",
+                meaning: "הדגש על המעשים.",
+                distractors: ["הכרזה קצרה שמניעה שינוי עצום.", "הניגוד בין \"קום לך\" לבין \"ויקם... לברח\".", "פתיחת השליחות."]
+            },
+            {
+                ref: "יונה ד', ב'",
+                quote: "“כי ידעתי כי אתה אל חנון ורחום...”",
+                meaning: "הסיבה העמוקה לבריחה.",
+                distractors: ["תשובה כמעשה.", "שאלת הרחמים שמסיימת את הספר.", "תפילה מתוך משבר."]
+            },
+            {
+                ref: "יונה ד', י'–י\"א",
+                quote: "“אתה חסת על הקיקיון... ואני לא אחוס על נינוה...”",
+                meaning: "שאלת הרחמים שמסיימת את הספר.",
+                distractors: ["הדגש על המעשים.", "פער בין זהות מוצהרת להתנהגות.", "הכרזה קצרה שמניעה שינוי עצום."]
+            }
+        ];
+
+        // 4. שאלות המבחן המסכם (10 שאלות מגוונות מתוך הסיכום)
+        const examQuestions = [
+            {
+                q: "מהו סדר האירועים הנכון בפרק א' של ספר יונה?",
+                options: [
+                    "ה' שולח את יונה לנינווה ← יונה בורח לתרשיש ← סערה ← הגורל נופל על יונה ← המלחים משליכים אותו לים",
+                    "יונה בורח לתרשיש ← דג גדול בולע את יונה ← סערה ← יונה מתפלל ← המלחים משליכים אותו לים",
+                    "ה' שולח את יונה לנינווה ← סערה ← יונה הולך לנינווה ← הגורל נופל על יונה ← יונה נפלט ליבשה",
+                    "המלחים משליכים את יונה לים ← סערה ← יונה בורח לתרשיש ← ה' שולח את יונה לנינווה"
+                ],
+                correct: 0
+            },
+            {
+                q: "מהי המשמעות של הפסוק: “עברי אנכי ואת ה' אלהי השמים אני ירא” (יונה א', ט')?",
+                options: [
+                    "פער בין זהות מוצהרת להתנהגות (הוא מצהיר שהוא ירא ה', אך בפועל בורח ממנו).",
+                    "תפילה מתוך משבר בבטן הדג.",
+                    "הכרזה קצרה שמניעה שינוי עצום בנינווה.",
+                    "שאלת הרחמים שמסיימת את הספר."
+                ],
+                correct: 0
+            },
+            {
+                q: "מה פירוש המילה “שק” המופיעה ברשימת המילים הקשות?",
+                options: [
+                    "בד גס שנלבש כסימן אבל וחרטה",
+                    "צמח שנתן ליונה צל",
+                    "עוול, גזל ואלימות",
+                    "יעד רחוק בכיוון ההפוך מנינווה"
+                ],
+                correct: 0
+            },
+            {
+                q: "מדוע יונה ברח מלכתחילה משליחותו לנינווה, כפי שמתגלה בפרק ד' פסוק ב' (“כי ידעתי כי אתה אל חנון ורחום...”)?",
+                options: [
+                    "הסיבה העמוקה לבריחה היא שיונה ידע שה' רחום ויסלח לאנשי נינווה אם יחזרו בתשובה.",
+                    "כי הוא פחד להפליג בים סוער לתרשיש.",
+                    "כי אנשי נינווה כבר חזרו בתשובה לפני שהגיע.",
+                    "כי הקיקיון נבל והוא כעס על החום."
+                ],
+                correct: 0
+            },
+            {
+                q: "מה פירוש המילה “ניחם” בהקשר של ספר יונה?",
+                options: [
+                    "שינה את הגזרה בעקבות השינוי (של אנשי נינווה)",
+                    "הקיפו אותי מכל עבר",
+                    "צעקתי לעזרה מתוך צרה",
+                    "עולם המתים; דימוי לסכנת מוות"
+                ],
+                correct: 0
+            },
+            {
+                q: "איזה פסוק מבטא את המשמעות של “הדגש על המעשים” בתשובת אנשי נינווה?",
+                options: [
+                    "“וירא האלהים את מעשיהם כי שבו מדרכם הרעה” (יונה ג', י')",
+                    "“קום לך אל נינוה העיר הגדולה וקרא עליה” (יונה א', ב')",
+                    "“קראתי מצרה לי אל ה' ויענני” (יונה ב', ג')",
+                    "“ויקם יונה לברח תרשישה מלפני ה'” (יונה א', ג')"
+                ],
+                correct: 0
+            },
+            {
+                q: "איזה רעיון מרכזי עולה מפרק ב', כאשר יונה נמצא בבטן הדג?",
+                options: [
+                    "משבר יכול לגרום לאדם לעצור, לחשוב ולהתפלל.",
+                    "הקיקיון נותן צל ונובל ביום אחד.",
+                    "רב החובל הוא האחראי על הספינה.",
+                    "הספר מסתיים בשאלה פתוחה."
+                ],
+                correct: 0
+            },
+            {
+                q: "מה פירוש המילה “חמס” (“ומן החמס אשר בכפיהם”)?",
+                options: [
+                    "עוול, גזל ואלימות",
+                    "ריחמת",
+                    "אחראי הספינה",
+                    "צעקתי לעזרה"
+                ],
+                correct: 0
+            },
+            {
+                q: "כיצד מסתיים ספר יונה (פרק ד', י'–י\"א)?",
+                options: [
+                    "בשאלת הרחמים שמסיימת את הספר: “אתה חסת על הקיקיון... ואני לא אחוס על נינוה...”",
+                    "בסערה גדולה בים שבה המלחים מפילים גורל.",
+                    "בהכרזה של יונה: “עוד ארבעים יום ונינוה נהפכת”.",
+                    "בכך שדג גדול בולע את יונה ופולט אותו ליבשה."
+                ],
+                correct: 0
+            },
+            {
+                q: "איזה מהמשפטים הבאים הוא אחד משלושת הרעיונות המרכזיים בדף הסיכום?",
+                options: [
+                    "תשובה אמיתית נמדדת בשינוי המעשים ולא רק במילים.",
+                    "בריחה מאחריות תמיד פותרת את הבעיה במהירות.",
+                    "תפילה מועילה רק כאשר נמצאים בבית המקדש.",
+                    "הצדק חשוב תמיד יותר מרחמים."
+                ],
+                correct: 0
+            }
+        ];
+
+        // =========================================================================
+        // ניהול מצב (State) והתקדמות
+        // =========================================================================
+        const progressState = {
+            flippedCards: new Set(),      // מתוך 3
+            completedPlots: new Set(),    // מתוך 4
+            matchedWordsCount: 0,         // מתוך 10
+            answeredVerses: new Set(),    // מתוך 9
+            examCompleted: false          // 1
+        };
+
+        function updateGlobalProgress() {
+            const summaryScore = (progressState.flippedCards.size / 3) * 15;
+            const plotScore = (progressState.completedPlots.size / 4) * 25;
+            const wordsScore = (progressState.matchedWordsCount / 10) * 20;
+            const versesScore = (progressState.answeredVerses.size / 9) * 20;
+            const examScore = progressState.examCompleted ? 20 : 0;
+
+            const total = Math.min(100, Math.round(summaryScore + plotScore + wordsScore + versesScore + examScore));
+            document.getElementById('progress-bar').style.width = total + '%';
+            document.getElementById('progress-percent').textContent = total + '%';
+            document.getElementById('progress-percent-mobile').textContent = total + '%';
+        }
+
+        function showToast(message) {
+            const box = document.getElementById('toast-box');
+            const content = document.getElementById('toast-content');
+            content.innerHTML = message;
+            box.classList.remove('hidden');
+            clearTimeout(window.toastTimer);
+            window.toastTimer = setTimeout(() => {
+                box.classList.add('hidden');
+            }, 2800);
+        }
+
+        // ניווט בין לשוניות
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+            document.getElementById('panel-' + tabName).classList.remove('hidden');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('bg-blush-600', 'text-white', 'shadow-sm');
+                btn.classList.add('bg-blush-100', 'text-blush-800');
+            });
+
+            const activeBtn = document.getElementById('tab-btn-' + tabName);
+            activeBtn.classList.remove('bg-blush-100', 'text-blush-800');
+            activeBtn.classList.add('bg-blush-600', 'text-white', 'shadow-sm');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // =========================================================================
+        // לוגיקה ללשונית 1: כרטיסיות מתהפכות
+        // =========================================================================
+        function flipSummaryCard(cardElement, index) {
+            cardElement.classList.toggle('flipped');
+            progressState.flippedCards.add(index);
+            updateGlobalProgress();
+        }
+
+        // =========================================================================
+        // לוגיקה ללשונית 2: משחק רצף העלילה
+        // =========================================================================
+        let currentPlotChapterIdx = 0;
+        let currentSelectedEvents = [];
+        let currentShuffledEvents = [];
+
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function selectPlotChapter(idx) {
+            currentPlotChapterIdx = idx;
+            document.querySelectorAll('.chap-select-btn').forEach((btn, i) => {
+                if (i === idx) {
+                    btn.classList.add('bg-blush-600', 'text-white', 'shadow-2xs');
+                    btn.classList.remove('text-blush-800', 'hover:bg-blush-100');
+                } else {
+                    btn.classList.remove('bg-blush-600', 'text-white', 'shadow-2xs');
+                    btn.classList.add('text-blush-800', 'hover:bg-blush-100');
+                }
+            });
+            resetCurrentPlot();
+        }
+
+        function resetCurrentPlot() {
+            const chapterObj = plotData[currentPlotChapterIdx];
+            document.getElementById('plot-chapter-title').textContent = `הסדר שלך עבור ${chapterObj.chapter}:`;
+            currentSelectedEvents = [];
+            currentShuffledEvents = shuffleArray(chapterObj.events);
+            document.getElementById('plot-feedback').classList.add('hidden');
+            renderPlotUI();
+        }
+
+        function renderPlotUI() {
+            const slotsEl = document.getElementById('plot-selected-slots');
+            const bankEl = document.getElementById('plot-options-bank');
+            const chapterObj = plotData[currentPlotChapterIdx];
+
+            // רינדור החריצים שנבחרו
+            if (currentSelectedEvents.length === 0) {
+                slotsEl.innerHTML = `<span class="text-sm text-blush-400 italic">לחצי על האירועים למטה כדי לשבץ אותם כאן לפי הסדר...</span>`;
+            } else {
+                slotsEl.innerHTML = currentSelectedEvents.map((ev, i) => `
+                    <div class="flex items-center gap-1.5">
+                        <button onclick="removePlotEvent(${i})" title="לחצי להסרה" class="px-3 py-2 rounded-xl bg-blush-600 text-white text-sm font-semibold shadow-2xs hover:bg-blush-700 transition-all flex items-center gap-1.5">
+                            <span class="w-5 h-5 rounded-full bg-white/20 text-xs flex items-center justify-center font-bold">${i + 1}</span>
+                            <span>${ev}</span>
+                        </button>
+                        ${i < currentSelectedEvents.length - 1 ? '<span class="text-blush-500 font-bold">←</span>' : ''}
+                    </div>
+                `).join('');
+            }
+
+            // רינדור בנק האפשרויות
+            bankEl.innerHTML = currentShuffledEvents.map((ev) => {
+                const isUsed = currentSelectedEvents.includes(ev);
+                return `
+                    <button onclick="pickPlotEvent('${ev.replace(/'/g, "\\'")}')" ${isUsed ? 'disabled' : ''} 
+                        class="p-3.5 rounded-xl border text-right text-sm font-semibold transition-all ${
+                            isUsed 
+                            ? 'bg-blush-50 border-blush-100 text-blush-300 cursor-not-allowed' 
+                            : 'bg-white border-blush-200 text-blush-900 hover:border-blush-500 hover:bg-blush-50 shadow-2xs'
+                        }">
+                        ${ev}
+                    </button>
+                `;
+            }).join('');
+
+            // בדיקה אוטומטית כשהמשתמשת סיימה לשבץ את כל אירועי הפרק
+            const feedbackEl = document.getElementById('plot-feedback');
+            if (currentSelectedEvents.length === chapterObj.events.length) {
+                const isCorrect = currentSelectedEvents.every((val, idx) => val === chapterObj.events[idx]);
+                feedbackEl.classList.remove('hidden');
+                if (isCorrect) {
+                    feedbackEl.className = "mt-3 p-3.5 rounded-xl text-sm font-bold bg-emerald-50 text-emerald-800 border border-emerald-200";
+                    feedbackEl.innerHTML = `🌟 כל הכבוד! סידרת את אירועי ${chapterObj.chapter} בסדר המדויק!`;
+                    progressState.completedPlots.add(currentPlotChapterIdx);
+                    updateGlobalProgress();
+                    
+                    // סימון וי על כפתור הפרק
+                    const btn = document.getElementById('chap-btn-' + currentPlotChapterIdx);
+                    if (!btn.textContent.includes('✓')) btn.textContent += ' ✓';
+                } else {
+                    feedbackEl.className = "mt-3 p-3.5 rounded-xl text-sm font-bold bg-rose-50 text-rose-800 border border-rose-200";
+                    feedbackEl.innerHTML = `💡 כמעט! חלק מהאירועים אינם במקומם הנכון. לחצי על אירוע כדי להסירו או לחצי על "איפוס פרק נוכחי".`;
+                }
+            } else {
+                feedbackEl.classList.add('hidden');
+            }
+        }
+
+        function pickPlotEvent(ev) {
+            if (!currentSelectedEvents.includes(ev)) {
+                currentSelectedEvents.push(ev);
+                renderPlotUI();
+            }
+        }
+
+        function removePlotEvent(idx) {
+            currentSelectedEvents.splice(idx, 1);
+            renderPlotUI();
+        }
+
+        function togglePlotCheatSheet() {
+            const sheet = document.getElementById('plot-cheat-sheet');
+            const btn = document.getElementById('toggle-cheat-btn');
+            sheet.classList.toggle('hidden');
+            btn.textContent = sheet.classList.contains('hidden') ? 'הצג טבלה מלאה 👁️' : 'הסתר טבלה 🙈';
+        }
+
+        // =========================================================================
+        // לוגיקה ללשונית 3: משחק התאמת מילים קשות
+        // =========================================================================
+        let selectedWordId = null;
+        let selectedMeaningId = null;
+        let matchedWordIds = new Set();
+
+        function initWordsGame() {
+            selectedWordId = null;
+            selectedMeaningId = null;
+            matchedWordIds = new Set();
+            document.getElementById('words-matched-count').textContent = '0';
+
+            const wordsCol = document.getElementById('words-column');
+            const meaningsCol = document.getElementById('meanings-column');
+
+            const shuffledWords = shuffleArray(difficultWords);
+            const shuffledMeanings = shuffleArray(difficultWords);
+
+            wordsCol.innerHTML = shuffledWords.map(item => `
+                <button id="word-btn-${item.id}" onclick="selectWordItem(${item.id})" 
+                    class="w-full p-3.5 rounded-xl border-2 border-blush-200 bg-white text-right font-bold text-blush-900 hover:border-blush-400 transition-all shadow-2xs">
+                    ${item.word}
+                </button>
+            `).join('');
+
+            meaningsCol.innerHTML = shuffledMeanings.map(item => `
+                <button id="meaning-btn-${item.id}" onclick="selectMeaningItem(${item.id})" 
+                    class="w-full p-3.5 rounded-xl border-2 border-blush-200 bg-blush-50/50 text-right font-medium text-blush-900 hover:border-blush-400 transition-all shadow-2xs">
+                    ${item.meaning}
+                </button>
+            `).join('');
+        }
+
+        function selectWordItem(id) {
+            if (matchedWordIds.has(id)) return;
+            selectedWordId = id;
+            updateWordsSelectionStyles();
+            checkWordMatch();
+        }
+
+        function selectMeaningItem(id) {
+            if (matchedWordIds.has(id)) return;
+            selectedMeaningId = id;
+            updateWordsSelectionStyles();
+            checkWordMatch();
+        }
+
+        function updateWordsSelectionStyles() {
+            difficultWords.forEach(item => {
+                const wBtn = document.getElementById('word-btn-' + item.id);
+                const mBtn = document.getElementById('meaning-btn-' + item.id);
+
+                if (!matchedWordIds.has(item.id)) {
+                    wBtn.className = selectedWordId === item.id
+                        ? "w-full p-3.5 rounded-xl border-2 border-blush-600 bg-blush-100 text-right font-bold text-blush-900 shadow-sm scale-[1.01] transition-all"
+                        : "w-full p-3.5 rounded-xl border-2 border-blush-200 bg-white text-right font-bold text-blush-900 hover:border-blush-400 transition-all shadow-2xs";
+
+                    mBtn.className = selectedMeaningId === item.id
+                        ? "w-full p-3.5 rounded-xl border-2 border-blush-600 bg-blush-100 text-right font-semibold text-blush-900 shadow-sm scale-[1.01] transition-all"
+                        : "w-full p-3.5 rounded-xl border-2 border-blush-200 bg-blush-50/50 text-right font-medium text-blush-900 hover:border-blush-400 transition-all shadow-2xs";
+                }
+            });
+        }
+
+        function checkWordMatch() {
+            if (selectedWordId !== null && selectedMeaningId !== null) {
+                if (selectedWordId === selectedMeaningId) {
+                    // התאמה נכונה!
+                    matchedWordIds.add(selectedWordId);
+                    const wBtn = document.getElementById('word-btn-' + selectedWordId);
+                    const mBtn = document.getElementById('meaning-btn-' + selectedMeaningId);
+
+                    const matchedStyle = "w-full p-3.5 rounded-xl border-2 border-emerald-300 bg-emerald-50 text-right font-bold text-emerald-800 opacity-85 cursor-default transition-all";
+                    wBtn.className = matchedStyle;
+                    mBtn.className = matchedStyle;
+                    wBtn.innerHTML += ' ✓';
+
+                    selectedWordId = null;
+                    selectedMeaningId = null;
+
+                    document.getElementById('words-matched-count').textContent = matchedWordIds.size;
+                    progressState.matchedWordsCount = Math.max(progressState.matchedWordsCount, matchedWordIds.size);
+                    updateGlobalProgress();
+
+                    if (matchedWordIds.size === 10) {
+                        showToast('🎉 אלופה! התאמת את כל 10 המילים הקשות בהצלחה!');
+                    }
+                } else {
+                    // טעות - הבהוב אדמדם עדין ואיפוס בחירה
+                    const wBtn = document.getElementById('word-btn-' + selectedWordId);
+                    const mBtn = document.getElementById('meaning-btn-' + selectedMeaningId);
+                    wBtn.classList.add('border-rose-500', 'bg-rose-50');
+                    mBtn.classList.add('border-rose-500', 'bg-rose-50');
+                    showToast('🤔 לא בדיוק... נסי להתאים פירוש אחר למילה!');
+                    setTimeout(() => {
+                        selectedWordId = null;
+                        selectedMeaningId = null;
+                        updateWordsSelectionStyles();
+                    }, 550);
+                }
+            }
+        }
+
+        // =========================================================================
+        // לוגיקה ללשונית 4: חידון פסוקים חשובים ומשמעותם
+        // =========================================================================
+        let currentVerseIdx = 0;
+        let currentVerseOptions = [];
+
+        function renderVerseCard() {
+            const v = keyVerses[currentVerseIdx];
+            document.getElementById('verse-index-display').textContent = currentVerseIdx + 1;
+            document.getElementById('verse-ref').textContent = v.ref;
+            document.getElementById('verse-text').textContent = v.quote;
+            document.getElementById('verse-feedback').textContent = '';
+
+            document.getElementById('prev-verse-btn').disabled = currentVerseIdx === 0;
+            document.getElementById('next-verse-btn').textContent = currentVerseIdx === keyVerses.length - 1 ? 'סיימתי! למבחן ←' : 'הפסוק הבא ←';
+
+            currentVerseOptions = shuffleArray([v.meaning, ...v.distractors]);
+            const optionsContainer = document.getElementById('verse-options');
+
+            optionsContainer.innerHTML = currentVerseOptions.map((opt, idx) => `
+                <button onclick="checkVerseAnswer(${idx})" id="verse-opt-btn-${idx}"
+                    class="p-4 rounded-2xl border-2 border-blush-200 bg-white hover:border-blush-400 hover:bg-blush-50 text-right font-semibold text-blush-900 transition-all shadow-2xs">
+                    ${opt}
+                </button>
+            `).join('');
+        }
+
+        function checkVerseAnswer(chosenIdx) {
+            const v = keyVerses[currentVerseIdx];
+            const chosenText = currentVerseOptions[chosenIdx];
+            const feedbackEl = document.getElementById('verse-feedback');
+
+            currentVerseOptions.forEach((opt, i) => {
+                const btn = document.getElementById('verse-opt-btn-' + i);
+                if (opt === v.meaning) {
+                    btn.className = "p-4 rounded-2xl border-2 border-emerald-400 bg-emerald-50 text-right font-bold text-emerald-900 transition-all";
+                } else if (i === chosenIdx) {
+                    btn.className = "p-4 rounded-2xl border-2 border-rose-400 bg-rose-50 text-right font-semibold text-rose-900 transition-all";
+                }
+            });
+
+            if (chosenText === v.meaning) {
+                feedbackEl.className = "text-sm font-bold text-emerald-700";
+                feedbackEl.textContent = "✨ מדויק! זו אכן המשמעות של הפסוק.";
+                progressState.answeredVerses.add(currentVerseIdx);
+                updateGlobalProgress();
+            } else {
+                feedbackEl.className = "text-sm font-bold text-rose-700";
+                feedbackEl.textContent = `💡 שימי לב: המשמעות הנכונה מודגשת בירוק.`;
+            }
+        }
+
+        function prevVerse() {
+            if (currentVerseIdx > 0) {
+                currentVerseIdx--;
+                renderVerseCard();
+            }
+        }
+
+        function nextVerse() {
+            if (currentVerseIdx < keyVerses.length - 1) {
+                currentVerseIdx++;
+                renderVerseCard();
+            } else {
+                switchTab('exam');
+            }
+        }
+
+        function renderAllVersesReference() {
+            const container = document.getElementById('all-verses-list');
+            container.innerHTML = keyVerses.map(v => `
+                <div class="p-3.5 rounded-2xl bg-blush-50/70 border border-blush-200">
+                    <span class="text-xs font-bold text-blush-600 block mb-1">${v.ref}</span>
+                    <p class="text-sm font-bold text-blush-900 mb-1">${v.quote}</p>
+                    <p class="text-xs text-blush-800 bg-white px-2.5 py-1.5 rounded-lg border border-blush-100">
+                        <strong>משמעות:</strong> ${v.meaning}
+                    </p>
+                </div>
+            `).join('');
+        }
+
+        function toggleVersesList() {
+            const list = document.getElementById('all-verses-list');
+            const btn = document.getElementById('toggle-verses-btn');
+            list.classList.toggle('hidden');
+            btn.textContent = list.classList.contains('hidden') ? 'הצג רשימה מלאה 👁️' : 'הסתר רשימה 🙈';
+        }
+
+        // =========================================================================
+        // לוגיקה ללשונית 5: מבחן מסכם ("מוכנה למבחן!")
+        // =========================================================================
+        let examUserAnswers = {};
+        let renderedExamQuestions = [];
+
+        function initExam() {
+            examUserAnswers = {};
+            document.getElementById('exam-result-card').classList.add('hidden');
+            document.getElementById('submit-exam-btn').classList.remove('hidden');
+
+            // ערבוב אפשרויות התשובה בכל שאלה תוך שמירת התשובה הנכונה
+            renderedExamQuestions = examQuestions.map(item => {
+                const optionsWithFlag = item.options.map((text, idx) => ({
+                    text,
+                    isCorrect: idx === item.correct
+                }));
+                return {
+                    q: item.q,
+                    options: shuffleArray(optionsWithFlag)
+                };
+            });
+
+            const container = document.getElementById('exam-questions-container');
+            container.innerHTML = renderedExamQuestions.map((item, qIdx) => `
+                <div id="exam-q-block-${qIdx}" class="p-5 rounded-2xl bg-blush-50/60 border border-blush-200">
+                    <p class="font-bold text-base sm:text-lg text-blush-900 mb-3">
+                        <span class="inline-block w-7 h-7 rounded-lg bg-blush-200 text-blush-800 text-center text-sm leading-7 ml-2">${qIdx + 1}</span>
+                        ${item.q}
+                    </p>
+                    <div class="space-y-2">
+                        ${item.options.map((opt, oIdx) => `
+                            <label id="exam-opt-label-${qIdx}-${oIdx}" onclick="selectExamOption(${qIdx}, ${oIdx})"
+                                class="flex items-center gap-3 p-3.5 rounded-xl bg-white border border-blush-200 cursor-pointer hover:border-blush-400 transition-all">
+                                <input type="radio" name="exam-q-${qIdx}" value="${oIdx}" class="accent-blush-600 w-4 h-4">
+                                <span class="text-sm sm:text-base font-medium text-blush-900">${opt.text}</span>
+                            </label>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function selectExamOption(qIdx, oIdx) {
+            examUserAnswers[qIdx] = oIdx;
+        }
+
+        function submitExam() {
+            const answeredCount = Object.keys(examUserAnswers).length;
+            if (answeredCount < renderedExamQuestions.length) {
+                showToast(`🌸 ענית על ${answeredCount} מתוך ${renderedExamQuestions.length} שאלות. כדאי לענות על כולן לפני הבדיקה!`);
+                return;
+            }
+
+            let correctCount = 0;
+
+            renderedExamQuestions.forEach((item, qIdx) => {
+                const chosenIdx = examUserAnswers[qIdx];
+                item.options.forEach((opt, oIdx) => {
+                    const label = document.getElementById(`exam-opt-label-${qIdx}-${oIdx}`);
+                    label.classList.remove('hover:border-blush-400');
+                    if (opt.isCorrect) {
+                        label.className = "flex items-center gap-3 p-3.5 rounded-xl bg-emerald-50 border-2 border-emerald-400 text-emerald-900 font-bold";
+                    } else if (oIdx === chosenIdx && !opt.isCorrect) {
+                        label.className = "flex items-center gap-3 p-3.5 rounded-xl bg-rose-50 border-2 border-rose-400 text-rose-900";
+                    }
+                });
+
+                if (item.options[chosenIdx].isCorrect) {
+                    correctCount++;
+                }
+            });
+
+            const score = correctCount * 10;
+            const resultCard = document.getElementById('exam-result-card');
+            const scoreText = document.getElementById('exam-score-text');
+            const feedbackMsg = document.getElementById('exam-feedback-msg');
+            const emojiEl = document.getElementById('exam-emoji');
+
+            scoreText.textContent = `${score} / 100`;
+            resultCard.classList.remove('hidden');
+            document.getElementById('submit-exam-btn').classList.add('hidden');
+
+            if (score >= 90) {
+                emojiEl.textContent = "👑";
+                feedbackMsg.textContent = "וואו! ציון מדהים! את שולטת בחומר של ספר יונה ברמה הגבוהה ביותר ומוכנה לגמרי למבחן!";
+                launchConfetti();
+            } else if (score >= 70) {
+                emojiEl.textContent = "🌟";
+                feedbackMsg.textContent = "כל הכבוד! תוצאה יפה מאוד! עברי על השאלות שסומנו באדום כדי להגיע ל-100 עגול.";
+            } else {
+                emojiEl.textContent = "💪";
+                feedbackMsg.textContent = "התחלה טובה! כדאי לחזור ללשוניות הסיכום, המילים הקשות והפסוקים ולנסות שוב – את תצליחי בגדול!";
+            }
+
+            progressState.examCompleted = true;
+            updateGlobalProgress();
+            resultCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function resetExam() {
+            initExam();
+            showToast('✨ המבחן אופס וערבבנו מחדש את התשובות!');
+        }
+
+        function launchConfetti() {
+            const colors = ['#E86A92', '#FF94B4', '#FFC2D4', '#F43F5E', '#FBBF24'];
+            for (let i = 0; i < 45; i++) {
+                const piece = document.createElement('div');
+                piece.className = 'confetti-piece';
+                piece.style.left = Math.random() * 100 + 'vw';
+                piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                piece.style.animationDelay = (Math.random() * 0.8) + 's';
+                document.body.appendChild(piece);
+                setTimeout(() => piece.remove(), 3800);
+            }
+        }
+
+        // אתחול כל הרכיבים בעליית הדף
+        window.onload = function () {
+            selectPlotChapter(0);
+            initWordsGame();
+            renderVerseCard();
+            renderAllVersesReference();
+            initExam();
+            updateGlobalProgress();
+        };
+    </script>
+</body>
+</html>
